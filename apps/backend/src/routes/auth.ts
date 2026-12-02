@@ -20,10 +20,17 @@ import {
   loginSchema,
   verify2FASchema,
 } from '@full-stack-app/shared';
+import { verifyRecaptcha } from '../middlewares/recaptcha.js';
 
 const router = express.Router();
 
-router.post('/login', validate(loginSchema), accountAuthLimiter, login);
+router.post(
+  '/login',
+  validate(loginSchema),
+  accountAuthLimiter,
+  verifyRecaptcha('LOGIN'),
+  login,
+);
 router.post('/login-2fa', validate(login2FASchema), login2FA);
 router.post('/register', validate(registerSchema), register);
 router.post('/forgot-password', apiLimiter, forgotPassword);

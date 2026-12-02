@@ -6,6 +6,7 @@ export const loginSchema = z.object({
     .min(3, '帳號至少需 3 個字元')
     .max(20, '帳號不能超過 20 個字元'),
   password: z.string().min(6, '密碼至少需 6 個字元'),
+  recaptchaToken: z.string().min(1, '缺少 reCAPTCHA 驗證權杖'),
 });
 
 export type LoginBody = z.infer<typeof loginSchema>;

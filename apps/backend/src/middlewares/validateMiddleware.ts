@@ -9,8 +9,8 @@ const validate = (schema: ZodObject) => {
       next();
     } catch (err) {
       const zodError = err as ZodError;
-      const errorMessage = zodError.issues.map((e) => e.message).join(', ');
-      next(new AppError(`欄位驗證失敗: ${errorMessage}`, 400));
+      const errorPath = zodError.issues.map((e) => e.path.join('.')).join(', ');
+      next(new AppError(`欄位 ${errorPath} 驗證失敗`, 400));
     }
   };
 };

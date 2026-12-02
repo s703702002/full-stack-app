@@ -51,7 +51,19 @@ export function useAuthFlow({ onError }: UseAuthFlowOptions) {
 
   const handleLoginSubmit = (e: SubmitEvent) => {
     e.preventDefault();
-    loginCall.mutate(formData);
+
+    grecaptcha.enterprise.ready(async () => {
+      const token = await grecaptcha.enterprise.execute(
+        '6Lei3DwuAAAAAEhzf_U6WipDpwE4-dYY3I05J9go',
+        { action: 'LOGIN' },
+      );
+
+      loginCall.mutate({
+        username: formData.username,
+        password: formData.password,
+        recaptchaToken: token,
+      });
+    });
   };
 
   const handle2FASubmit = (e: SubmitEvent) => {
