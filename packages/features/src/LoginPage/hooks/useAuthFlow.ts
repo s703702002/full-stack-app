@@ -9,6 +9,7 @@ import {
   LoginBody,
 } from '@full-stack-app/shared';
 import { AxiosError } from 'axios';
+import { getRecaptchaToken } from '../../utils';
 
 interface UseAuthFlowOptions {
   onError: (message: string) => void;
@@ -49,20 +50,15 @@ export function useAuthFlow({ onError }: UseAuthFlowOptions) {
     },
   });
 
-  const handleLoginSubmit = (e: SubmitEvent) => {
+  const handleLoginSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
-    grecaptcha.enterprise.ready(async () => {
-      const token = await grecaptcha.enterprise.execute(
-        '6Lei3DwuAAAAAEhzf_U6WipDpwE4-dYY3I05J9go',
-        { action: 'LOGIN' },
-      );
+    const recaptchaToken = await getRecaptchaToken('LOGIN');
 
-      loginCall.mutate({
-        username: formData.username,
-        password: formData.password,
-        recaptchaToken: token,
-      });
+    loginCall.mutate({
+      username: formData.username,
+      password: formData.password,
+      recaptchaToken: recaptchaToken,
     });
   };
 

@@ -34,3 +34,25 @@ export function createTranslation(ns: string, locales: ResourceBundle) {
     return useTranslation(ns);
   };
 }
+
+const SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+
+export async function getRecaptchaToken(action: string): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    if (typeof grecaptcha === 'undefined' || !grecaptcha.enterprise) {
+      reject(new Error('grecaptcha.enterprise 尚未初始化'));
+      return;
+    }
+
+    grecaptcha.enterprise.ready(async () => {
+      try {
+        const token = await grecaptcha.enterprise!.execute(SITE_KEY, {
+          action,
+        });
+        resolve(token);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+}

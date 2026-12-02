@@ -45,6 +45,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "jsdom": "^26.0.0",
+    "vite": "catalog:",
     "vitest": "catalog:",
     "vitest-axe": "^0.1.0"
   }
