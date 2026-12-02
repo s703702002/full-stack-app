@@ -1,6 +1,22 @@
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
 
+interface ReCaptchaEnterprise {
+  ready(callback: () => void): void;
+  execute(siteKey: string, options: { action: string }): Promise<string>;
+}
+
+type WindowWithRecaptcha = Window & {
+  grecaptcha?: {
+    enterprise?: ReCaptchaEnterprise;
+  };
+};
+
+function getEnterprise(): ReCaptchaEnterprise | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return (window as WindowWithRecaptcha).grecaptcha?.enterprise;
+}
+
 interface ResourceBundle {
   'zh-TW': Record<string, unknown>;
   'en-US': Record<string, unknown>;
@@ -39,14 +55,15 @@ const SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 export async function getRecaptchaToken(action: string): Promise<string> {
   return new Promise<string>((resolve, reject) => {
-    if (typeof grecaptcha === 'undefined' || !grecaptcha.enterprise) {
+    const enterprise = getEnterprise();
+    if (!enterprise) {
       reject(new Error('grecaptcha.enterprise 尚未初始化'));
       return;
     }
 
-    grecaptcha.enterprise.ready(async () => {
+    enterprise.ready(async () => {
       try {
-        const token = await grecaptcha.enterprise!.execute(SITE_KEY, {
+        const token = await enterprise.execute(SITE_KEY, {
           action,
         });
         resolve(token);
