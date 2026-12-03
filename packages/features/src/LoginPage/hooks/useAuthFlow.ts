@@ -55,10 +55,15 @@ export function useAuthFlow({ onError }: UseAuthFlowOptions) {
 
     const recaptchaToken = await getRecaptchaToken('LOGIN');
 
+    if (!recaptchaToken) {
+      onError('請先完成「我不是機器人」驗證');
+      return;
+    }
+
     loginCall.mutate({
       username: formData.username,
       password: formData.password,
-      recaptchaToken: recaptchaToken,
+      recaptchaToken,
     });
   };
 
