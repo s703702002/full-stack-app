@@ -1,5 +1,11 @@
 # @full-stack-app/features
 
+## 0.4.5
+
+### Patch Changes
+
+- 51df8c3: refactor recaptcha implement
+
 ## 0.4.4
 
 ### Patch Changes

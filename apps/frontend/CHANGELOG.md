@@ -1,5 +1,13 @@
 # frontend
 
+## 0.2.1
+
+### Patch Changes
+
+- 51df8c3: refactor recaptcha implement
+- Updated dependencies [51df8c3]
+  - @full-stack-app/features@0.4.5
+
 ## 0.2.0
 
 ### Minor Changes
