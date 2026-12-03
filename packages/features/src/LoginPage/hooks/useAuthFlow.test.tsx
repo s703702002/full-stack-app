@@ -6,15 +6,21 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { useAuthFlow } from './useAuthFlow';
 import { getApi } from '../../api';
+import { getRecaptchaToken } from '../../utils';
 import type { ApiErrorResponse } from '@full-stack-app/shared';
 
-// 只 mock 最底層的 axios instance 來源,
-// react-query 的 useMutation 保持真實運作,才能測到「成功/失敗/pending」的完整生命週期。
+// 只 mock 最底層的外部依賴（axios instance 與 reCAPTCHA SDK 封裝），
+// react-query 的 useMutation 保持真實運作，才能測到「成功/失敗/pending」的完整生命週期。
 vi.mock('../../api', () => ({
   getApi: vi.fn(),
 }));
 
+vi.mock('../../utils', () => ({
+  getRecaptchaToken: vi.fn(),
+}));
+
 const mockedGetApi = vi.mocked(getApi);
+const mockedGetRecaptchaToken = vi.mocked(getRecaptchaToken);
 
 function createFakeSubmitEvent(): SubmitEvent {
   return { preventDefault: vi.fn() } as unknown as SubmitEvent;
@@ -41,9 +47,11 @@ function mockApi(overrides: Partial<AxiosInstance> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // @ts-expect-error 測試環境刻意覆寫 location,方便斷言 href 被設成什麼值
+  mockedGetRecaptchaToken.mockResolvedValue('mock-recaptcha-token');
+
+  // @ts-expect-error 測試環境刻意覆寫 location，方便斷言 href 被設成什麼值
   delete window.location;
-  // @ts-expect-error 測試環境刻意覆寫 location,方便斷言 href 被設成什麼值
+  // @ts-expect-error 測試環境刻意覆寫 location，方便斷言 href 被設成什麼值
   window.location = {
     href: '',
     assign: vi.fn(),
@@ -53,7 +61,7 @@ beforeEach(() => {
 });
 
 describe('useAuthFlow', () => {
-  it('初始狀態為 credentials 步驟,表單資料為空,沒有任何 pending', () => {
+  it('初始狀態為 credentials 步驟，表單資料為空，沒有任何 pending', () => {
     mockApi();
     const { result } = renderHook(() => useAuthFlow({ onError: vi.fn() }), {
       wrapper: createWrapper(),
@@ -66,9 +74,9 @@ describe('useAuthFlow', () => {
     expect(result.current.is2FAPending).toBe(false);
   });
 
-  describe('登入(handleLoginSubmit)', () => {
-    it('登入成功且不需要 2FA 時,導向 /profile', async () => {
-      mockApi({
+  describe('登入（handleLoginSubmit）', () => {
+    it('登入成功且不需要 2FA 時，帶上 recaptchaToken 呼叫 API 並導向 /profile', async () => {
+      const api = mockApi({
         post: vi
           .fn()
           .mockResolvedValue({ data: { data: { require2FA: false } } }),
@@ -78,15 +86,37 @@ describe('useAuthFlow', () => {
       });
 
       await act(async () => {
-        result.current.handleLoginSubmit(createFakeSubmitEvent());
+        await result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
+      expect(mockedGetRecaptchaToken).toHaveBeenCalledWith('LOGIN');
+      expect(api.post).toHaveBeenCalledWith('/api/auth/login', {
+        username: '',
+        password: '',
+        recaptchaToken: 'mock-recaptcha-token',
+      });
       await waitFor(() => {
         expect(window.location.href).toBe('/profile');
       });
     });
 
-    it('登入成功但需要 2FA 時,切換 step 為 2fa,且不導頁', async () => {
+    it('未取得 recaptchaToken 時，呼叫 onError 並中止登入請求', async () => {
+      const api = mockApi();
+      mockedGetRecaptchaToken.mockResolvedValue('');
+      const onError = vi.fn();
+      const { result } = renderHook(() => useAuthFlow({ onError }), {
+        wrapper: createWrapper(),
+      });
+
+      await act(async () => {
+        await result.current.handleLoginSubmit(createFakeSubmitEvent());
+      });
+
+      expect(onError).toHaveBeenCalledWith('請先完成「我不是機器人」驗證');
+      expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('登入成功但需要 2FA 時，切換 step 為 2fa，且不導頁', async () => {
       mockApi({
         post: vi
           .fn()
@@ -97,7 +127,7 @@ describe('useAuthFlow', () => {
       });
 
       await act(async () => {
-        result.current.handleLoginSubmit(createFakeSubmitEvent());
+        await result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
       await waitFor(() => {
@@ -106,7 +136,7 @@ describe('useAuthFlow', () => {
       expect(window.location.href).toBe('');
     });
 
-    it('登入失敗時,呼叫 onError 並帶上後端回傳的訊息', async () => {
+    it('登入失敗時，呼叫 onError 並帶上後端回傳的訊息', async () => {
       const axiosError = {
         response: { data: { message: '帳號或密碼錯誤' } },
       } as AxiosError<ApiErrorResponse>;
@@ -117,7 +147,7 @@ describe('useAuthFlow', () => {
       });
 
       await act(async () => {
-        result.current.handleLoginSubmit(createFakeSubmitEvent());
+        await result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
       await waitFor(() => {
@@ -125,7 +155,7 @@ describe('useAuthFlow', () => {
       });
     });
 
-    it('登入失敗且後端沒回傳訊息時,使用預設的「登入失敗」訊息', async () => {
+    it('登入失敗且後端沒回傳訊息時，使用預設的「登入失敗」訊息', async () => {
       const axiosError = {
         response: undefined,
       } as AxiosError<ApiErrorResponse>;
@@ -136,7 +166,7 @@ describe('useAuthFlow', () => {
       });
 
       await act(async () => {
-        result.current.handleLoginSubmit(createFakeSubmitEvent());
+        await result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
       await waitFor(() => {
@@ -144,7 +174,7 @@ describe('useAuthFlow', () => {
       });
     });
 
-    it('API 回應前,isLoginPending 為 true;回應後恢復 false', async () => {
+    it('API 回應前，isLoginPending 為 true；回應後恢復 false', async () => {
       let resolvePost: (value: unknown) => void = () => {};
       const pending = new Promise((resolve) => {
         resolvePost = resolve;
@@ -155,7 +185,7 @@ describe('useAuthFlow', () => {
       });
 
       act(() => {
-        result.current.handleLoginSubmit(createFakeSubmitEvent());
+        void result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
       await waitFor(() => {
@@ -173,7 +203,7 @@ describe('useAuthFlow', () => {
     });
   });
 
-  describe('2FA 驗證(handle2FASubmit)', () => {
+  describe('2FA 驗證（handle2FASubmit）', () => {
     it('驗證成功時導向 /profile', async () => {
       mockApi({ post: vi.fn().mockResolvedValue({ data: {} }) });
       const { result } = renderHook(() => useAuthFlow({ onError: vi.fn() }), {

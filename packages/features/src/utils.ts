@@ -81,7 +81,7 @@ function loadRecaptchaScript(renderParam: string): Promise<void> {
  * 共用就緒檢查：確保 script 載入完成且 grecaptcha.enterprise.ready 已觸發
  */
 export async function ensureRecaptchaReady(
-  mode: 'score' | 'checkbox' = 'explicit' as never,
+  mode: 'score' | 'checkbox',
 ): Promise<ReCaptchaEnterprise> {
   if (!RECAPTCHA_SITE_KEY) {
     throw new Error('缺少環境變數 VITE_RECAPTCHA_SITE_KEY');
