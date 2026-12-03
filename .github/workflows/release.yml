@@ -11,6 +11,9 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # 允許 git push 建立/更新 changeset-release/main 分支
+      pull-requests: write # 允許建立 Release PR
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v6
