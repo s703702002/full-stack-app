@@ -19,7 +19,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc --build --clean && tsc --build --force",
+    "build": "tsc --build --clean && tsc --build --force tsconfig.build.json",
     "dev": "tsc -w --preserveWatchOutput",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
