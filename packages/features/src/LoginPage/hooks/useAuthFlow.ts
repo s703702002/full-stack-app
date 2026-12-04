@@ -20,6 +20,7 @@ export function useAuthFlow({ onError }: UseAuthFlowOptions) {
   const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [totpCode, setTotpCode] = useState('');
+  const [isRecaptchaPending, setIsRecaptchaPending] = useState(false);
 
   const loginCall = useMutation({
     mutationFn: (payload: LoginBody) =>
@@ -52,11 +53,21 @@ export function useAuthFlow({ onError }: UseAuthFlowOptions) {
 
   const handleLoginSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
+    if (isRecaptchaPending || loginCall.isPending) return;
 
-    const recaptchaToken = await getRecaptchaToken('LOGIN');
+    let recaptchaToken: string;
+    try {
+      setIsRecaptchaPending(true);
+      recaptchaToken = await getRecaptchaToken('LOGIN');
+    } catch {
+      onError('安全驗證載入失敗，請稍後再試');
+      return;
+    } finally {
+      setIsRecaptchaPending(false);
+    }
 
     if (!recaptchaToken) {
-      onError('請先完成「我不是機器人」驗證');
+      onError('安全驗證失敗，請稍後再試');
       return;
     }
 
@@ -84,7 +95,7 @@ export function useAuthFlow({ onError }: UseAuthFlowOptions) {
     setFormData,
     totpCode,
     setTotpCode,
-    isLoginPending: loginCall.isPending,
+    isLoginPending: isRecaptchaPending || loginCall.isPending,
     is2FAPending: verify2FACall.isPending,
     // 行為
     handleLoginSubmit,

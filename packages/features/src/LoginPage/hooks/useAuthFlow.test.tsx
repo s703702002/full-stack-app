@@ -11,11 +11,11 @@ import type { ApiErrorResponse } from '@full-stack-app/shared';
 
 // 只 mock 最底層的外部依賴（axios instance 與 reCAPTCHA SDK 封裝），
 // react-query 的 useMutation 保持真實運作，才能測到「成功/失敗/pending」的完整生命週期。
-vi.mock('../../api', () => ({
+vi.mock(import('../../api'), () => ({
   getApi: vi.fn(),
 }));
 
-vi.mock('../../utils', () => ({
+vi.mock(import('../../utils'), () => ({
   getRecaptchaToken: vi.fn(),
 }));
 
@@ -100,7 +100,24 @@ describe('useAuthFlow', () => {
       });
     });
 
-    it('未取得 recaptchaToken 時，呼叫 onError 並中止登入請求', async () => {
+    it('getRecaptchaToken 拋出錯誤時，呼叫 onError 並中止登入請求', async () => {
+      const api = mockApi();
+      mockedGetRecaptchaToken.mockRejectedValue(new Error('SDK 載入失敗'));
+      const onError = vi.fn();
+      const { result } = renderHook(() => useAuthFlow({ onError }), {
+        wrapper: createWrapper(),
+      });
+
+      await act(async () => {
+        await result.current.handleLoginSubmit(createFakeSubmitEvent());
+      });
+
+      expect(onError).toHaveBeenCalledWith('安全驗證載入失敗，請稍後再試');
+      expect(api.post).not.toHaveBeenCalled();
+      expect(result.current.isLoginPending).toBe(false);
+    });
+
+    it('未取得 recaptchaToken（空字串）時，呼叫 onError 並中止登入請求', async () => {
       const api = mockApi();
       mockedGetRecaptchaToken.mockResolvedValue('');
       const onError = vi.fn();
@@ -112,7 +129,7 @@ describe('useAuthFlow', () => {
         await result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
-      expect(onError).toHaveBeenCalledWith('請先完成「我不是機器人」驗證');
+      expect(onError).toHaveBeenCalledWith('安全驗證失敗，請稍後再試');
       expect(api.post).not.toHaveBeenCalled();
     });
 
@@ -184,7 +201,7 @@ describe('useAuthFlow', () => {
         wrapper: createWrapper(),
       });
 
-      act(() => {
+      await act(async () => {
         void result.current.handleLoginSubmit(createFakeSubmitEvent());
       });
 
@@ -204,16 +221,23 @@ describe('useAuthFlow', () => {
   });
 
   describe('2FA 驗證（handle2FASubmit）', () => {
-    it('驗證成功時導向 /profile', async () => {
-      mockApi({ post: vi.fn().mockResolvedValue({ data: {} }) });
+    it('驗證成功時送出 totpCode 並導向 /profile', async () => {
+      const api = mockApi({ post: vi.fn().mockResolvedValue({ data: {} }) });
       const { result } = renderHook(() => useAuthFlow({ onError: vi.fn() }), {
         wrapper: createWrapper(),
+      });
+
+      act(() => {
+        result.current.setTotpCode('123456');
       });
 
       await act(async () => {
         result.current.handle2FASubmit(createFakeSubmitEvent());
       });
 
+      expect(api.post).toHaveBeenCalledWith('/api/auth/login-2fa', {
+        totpCode: '123456',
+      });
       await waitFor(() => {
         expect(window.location.href).toBe('/profile');
       });
