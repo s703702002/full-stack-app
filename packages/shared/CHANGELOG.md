@@ -1,5 +1,11 @@
 # @full-stack-app/shared
 
+## 0.3.3
+
+### Patch Changes
+
+- d3d0419: Add confirm passowrd to reset password flow
+
 ## 0.3.2
 
 ### Patch Changes

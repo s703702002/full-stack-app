@@ -1,5 +1,15 @@
 # frontend
 
+## 0.2.2
+
+### Patch Changes
+
+- d3d0419: Add confirm passowrd to reset password flow
+- Updated dependencies [d3d0419]
+  - @full-stack-app/shared@0.3.3
+  - @full-stack-app/features@0.4.6
+  - @full-stack-app/ui@0.2.7
+
 ## 0.2.1
 
 ### Patch Changes
