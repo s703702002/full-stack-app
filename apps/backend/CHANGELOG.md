@@ -1,5 +1,14 @@
 # backend
 
+## 1.2.1
+
+### Patch Changes
+
+- 2d32ce0: fix rate limit logic
+- d3d0419: Add confirm passowrd to reset password flow
+- Updated dependencies [d3d0419]
+  - @full-stack-app/shared@0.3.3
+
 ## 1.2.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @full-stack-app/ui
 
+## 0.2.7
+
+### Patch Changes
+
+- Updated dependencies [d3d0419]
+  - @full-stack-app/shared@0.3.3
+
 ## 0.2.6
 
 ### Patch Changes
