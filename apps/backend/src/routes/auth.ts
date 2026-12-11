@@ -12,13 +12,18 @@ import {
   googleCallback,
 } from '../controllers/authController.js';
 import { checkAuthenticated } from '../middlewares/auth.js';
-import { accountAuthLimiter, apiLimiter } from '../middlewares/rateLimiter.js';
+import {
+  accountAuthLimiter,
+  apiLimiter,
+  authLimiter,
+} from '../middlewares/rateLimiter.js';
 import validate from '../middlewares/validateMiddleware.js';
 import {
   registerSchema,
   login2FASchema,
   loginSchema,
   verify2FASchema,
+  resetPasswordSchema,
 } from '@full-stack-app/shared';
 import { verifyRecaptcha } from '../middlewares/recaptcha.js';
 
@@ -34,7 +39,12 @@ router.post(
 router.post('/login-2fa', validate(login2FASchema), login2FA);
 router.post('/register', validate(registerSchema), register);
 router.post('/forgot-password', apiLimiter, forgotPassword);
-router.post('/reset-password/:token', resetPassword);
+router.post(
+  '/reset-password/:token',
+  validate(resetPasswordSchema),
+  authLimiter,
+  resetPassword,
+);
 router.get('/google', googleAuth);
 router.get('/google/callback', googleCallback);
 

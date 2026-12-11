@@ -61,6 +61,7 @@ export const registerMutation = () =>
 
 export interface ResetPasswordPayload {
   newPassword: string;
+  confirmPassword: string;
 }
 
 export const resetPasswordMutation = (token: string) =>

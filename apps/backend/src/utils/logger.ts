@@ -10,6 +10,7 @@ const logger = pino({
     paths: [
       'req.body.password',
       'req.body.newPassword',
+      'req.body.confirmPassword',
       'req.body.totpCode',
       'req.headers.cookie',
       'req.headers.authorization',

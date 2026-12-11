@@ -14,7 +14,7 @@ const createRedisStore = (prefixName: string) => {
 export const authLimiter = rateLimit({
   store: createRedisStore(PREFIX.RATE_LIMIT_AUTH),
   windowMs: 15 * 60 * 1000, // 時間窗口：15 分鐘
-  max: 10, // 在這 15 分鐘內，同一個 IP 最多只能請求 5 次
+  max: 10, // Limit each IP to 100 requests per `window` (here, per 15 minutes).
   standardHeaders: true, // 回傳標準的 RateLimit header 資訊在 Response 裡
   legacyHeaders: false, // 停用舊版的 X-RateLimit header
   message: { success: false, message: '嘗試次數過多，請於 15 分鐘後再試。' },
@@ -24,7 +24,7 @@ export const authLimiter = rateLimit({
 export const apiLimiter = rateLimit({
   store: createRedisStore(PREFIX.RATE_LIMIT_API),
   windowMs: 1 * 60 * 1000, // 1 分鐘
-  max: 100, // 每分鐘最多 100 次
+  max: 5, // 每分鐘最多 100 次
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: '請求頻率過高，請稍後再試。' },

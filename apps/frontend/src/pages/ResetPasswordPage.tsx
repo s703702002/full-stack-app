@@ -13,6 +13,7 @@ export default function ResetPasswordPage() {
   const token = useRequiredParams('token');
   const navigate = useNavigate();
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const { success, error } = useToast();
 
   const {
@@ -32,7 +33,7 @@ export default function ResetPasswordPage() {
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     if (!token) return;
-    resetPassword({ newPassword });
+    resetPassword({ newPassword, confirmPassword });
   };
 
   return (
@@ -43,12 +44,20 @@ export default function ResetPasswordPage() {
 
         <form onSubmit={handleSubmit}>
           <InputField
-            label="輸入新密碼"
+            label="新密碼"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             required
             placeholder="請設定至少 6 位數密碼"
+          />
+          <InputField
+            label="確認密碼"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+            placeholder="請再次輸入新密碼"
           />
           <div className="mb-8"></div>
           <Button loading={isPending} disabled={isSuccess}>
