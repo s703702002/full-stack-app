@@ -18,6 +18,11 @@ export default defineConfig({
       GOOGLE_CLIENT_ID: 'test-id',
       GOOGLE_CLIENT_SECRET: 'test-secret',
       DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+      GCP_PROJECT_ID: 'test-project',
+      RECAPTCHA_SITE_KEY: 'test-site-key',
+      RECAPTCHA_MIN_SCORE: '0.5',
+      RECAPTCHA_ENABLED: 'false',
+      LOG_LEVEL: 'info',
     },
   },
 });

@@ -20,6 +20,11 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string(),
   GOOGLE_CLIENT_SECRET: z.string(),
 
+  GCP_PROJECT_ID: z.string(),
+  RECAPTCHA_SITE_KEY: z.string(),
+  RECAPTCHA_MIN_SCORE: z.string().optional().default('0.5'),
+  RECAPTCHA_ENABLED: z.string().optional().default('false'),
+
   DATABASE_URL: z.string(),
 
   LOG_LEVEL: z.string().optional().default('info'),

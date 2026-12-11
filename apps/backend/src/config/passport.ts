@@ -46,13 +46,13 @@ export default function setupPassport(passport: PassportStatic): void {
         const user = await UserModel.findByUsername(queryUsername, {
           twoFactorAuth: true,
         });
-        if (!user) return done(null, false, { message: '帳號不存在' });
+        if (!user) return done(null, false, { message: '帳號或密碼錯誤' });
 
         if (!user.password)
           return done(null, false, { message: '此帳號使用第三方登入' });
 
         const isMatch = await compareHash(password, user.password);
-        if (!isMatch) return done(null, false, { message: '密碼錯誤' });
+        if (!isMatch) return done(null, false, { message: '帳號或密碼錯誤' });
 
         // _skip2FA 不在 Prisma schema 上，用 unknown 轉型擴充
         const userWithFlag = user as typeof user & { _skip2FA?: boolean };

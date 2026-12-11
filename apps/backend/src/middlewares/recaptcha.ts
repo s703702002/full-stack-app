@@ -2,12 +2,13 @@ import type { Request, Response, NextFunction } from 'express';
 import { RecaptchaEnterpriseServiceClient } from '@google-cloud/recaptcha-enterprise';
 import logger from '../utils/logger.js';
 import AppError from '../utils/AppError.js';
+import { env } from '../utils/validateEnv.js';
 
 const recaptchaClient = new RecaptchaEnterpriseServiceClient();
 
-const PROJECT_ID = process.env.GCP_PROJECT_ID!;
-const SITE_KEY = process.env.RECAPTCHA_SITE_KEY!;
-const MIN_SCORE = Number(process.env.RECAPTCHA_MIN_SCORE ?? 0.5);
+const PROJECT_ID = env.GCP_PROJECT_ID!;
+const SITE_KEY = env.RECAPTCHA_SITE_KEY!;
+const MIN_SCORE = Number(env.RECAPTCHA_MIN_SCORE ?? 0.5);
 
 interface AssessOptions {
   token: string;
@@ -69,7 +70,7 @@ async function evaluateRecaptcha({
 export function verifyRecaptcha(expectedAction: string) {
   return async (req: Request, res: Response, next: NextFunction) => {
     // 允許在測試環境透過環境變數跳過驗證
-    if (process.env.RECAPTCHA_ENABLED === 'false') {
+    if (env.RECAPTCHA_ENABLED === 'false') {
       return next();
     }
 

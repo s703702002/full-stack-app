@@ -24,7 +24,7 @@ export const authLimiter = rateLimit({
 export const apiLimiter = rateLimit({
   store: createRedisStore(PREFIX.RATE_LIMIT_API),
   windowMs: 1 * 60 * 1000, // 1 分鐘
-  max: 5, // 每分鐘最多 100 次
+  max: 100, // 每分鐘最多 100 次
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: '請求頻率過高，請稍後再試。' },
@@ -43,6 +43,7 @@ export const accountAuthLimiter = rateLimit({
   // 只有「登入失敗」才計數！
   // (依賴你的 authController 登入失敗時會回傳 401 狀態碼)
   skipSuccessfulRequests: true,
+  requestWasSuccessful: (_req, res) => res.statusCode !== 401, // 僅在 401 認證失敗時計數
 
   standardHeaders: true,
   legacyHeaders: false,

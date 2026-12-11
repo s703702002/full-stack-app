@@ -12,11 +12,7 @@ import {
   googleCallback,
 } from '../controllers/authController.js';
 import { checkAuthenticated } from '../middlewares/auth.js';
-import {
-  accountAuthLimiter,
-  apiLimiter,
-  authLimiter,
-} from '../middlewares/rateLimiter.js';
+import { accountAuthLimiter, authLimiter } from '../middlewares/rateLimiter.js';
 import validate from '../middlewares/validateMiddleware.js';
 import {
   registerSchema,
@@ -29,16 +25,18 @@ import { verifyRecaptcha } from '../middlewares/recaptcha.js';
 
 const router = express.Router();
 
+router.use(authLimiter); // 對所有 auth 路由套用嚴格限流，避免暴力攻擊
+
 router.post(
   '/login',
   validate(loginSchema),
-  accountAuthLimiter,
   verifyRecaptcha('LOGIN'),
+  accountAuthLimiter,
   login,
 );
 router.post('/login-2fa', validate(login2FASchema), login2FA);
 router.post('/register', validate(registerSchema), register);
-router.post('/forgot-password', apiLimiter, forgotPassword);
+router.post('/forgot-password', forgotPassword);
 router.post(
   '/reset-password/:token',
   validate(resetPasswordSchema),
